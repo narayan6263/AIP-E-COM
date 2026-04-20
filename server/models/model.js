@@ -177,9 +177,57 @@ category:String
 });
 
 
+// ORDER MODEL
+const orderSchema = new mongoose.Schema({
+
+userId:{
+type:mongoose.Schema.Types.ObjectId,
+ref:"User",
+required:true
+},
+
+items:[{
+productId:{
+type:mongoose.Schema.Types.ObjectId,
+ref:"Product",
+required:true
+},
+name:String,
+price:Number,
+quantity:{
+type:Number,
+required:true
+},
+image:String
+}],
+
+totalAmount:{
+type:Number,
+required:true
+},
+
+status:{
+type:String,
+enum:["Order Placed","Processing","Shipped","In Transit","Delivered"],
+default:"Order Placed"
+},
+
+shippingAddress:String,
+
+paymentMethod:String,
+
+orderDate:{
+type:Date,
+default:Date.now
+}
+
+});
+
+
 // EXPORT ALL MODELS
 const User = mongoose.model("User",userSchema);
 const Cart = mongoose.model("Cart",cartSchema);
 const Product = mongoose.model("Product",productSchema);
+const Order = mongoose.model("Order",orderSchema);
 
-module.exports = {User,Cart,Product};
+module.exports = {User,Cart,Product,Order};

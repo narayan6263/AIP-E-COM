@@ -59,6 +59,15 @@ router.post("/cart/add", controller.addToCart);
 
 router.get("/cart/:userId", controller.getCart);
 
+// ORDERS
+router.post("/orders", verifyToken, controller.placeOrder);
+
+router.get("/orders/:userId", verifyToken, controller.getUserOrders);
+
+router.get("/admin/orders", verifyToken, isAdmin, controller.getAllOrders);
+
+router.put("/orders/:orderId/status", verifyToken, isAdmin, controller.updateOrderStatus);
+
 // const express = require("express");
 
 // const router = express.Router();

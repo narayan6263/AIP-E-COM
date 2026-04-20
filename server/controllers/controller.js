@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken");
 const XLSX = require("xlsx");
 const mongoose = require("mongoose");
 
-const {User,Cart,Product} = require("../models/model");
+const {User,Cart,Product,Order} = require("../models/model");
 
 
 
@@ -87,6 +87,109 @@ res.status(500).json({message:"Server error"});
 
 };
 
+
+// PLACE ORDER
+exports.placeOrder = async(req,res)=>{
+
+try{
+
+const {items,totalAmount,shippingAddress,paymentMethod} = req.body;
+
+const userId = req.user.id; // From verifyToken middleware
+
+const order = new Order({
+userId,
+items,
+totalAmount,
+shippingAddress,
+paymentMethod
+});
+
+await order.save();
+
+res.json({
+message:"Order placed successfully",
+order
+});
+
+}catch(err){
+
+console.log("PLACE ORDER ERROR:",err);
+
+res.status(500).json({message:"Server error"});
+
+}
+
+};
+
+
+
+// GET USER ORDERS
+exports.getUserOrders = async(req,res)=>{
+
+try{
+
+const userId = req.params.userId;
+
+const orders = await Order.find({userId}).sort({orderDate:-1}).populate("items.productId");
+
+res.json(orders);
+
+}catch(err){
+
+res.status(500).json({message:"Server error"});
+
+}
+
+};
+
+
+
+// GET ALL ORDERS (ADMIN ONLY)
+exports.getAllOrders = async(req,res)=>{
+
+try{
+
+const orders = await Order.find({}).sort({orderDate:-1}).populate('userId','fullName email').populate('items.productId','title');
+
+res.json(orders);
+
+}catch(err){
+
+res.status(500).json({message:"Server error"});
+
+}
+
+};
+
+
+// UPDATE ORDER STATUS (ADMIN ONLY)
+exports.updateOrderStatus = async(req,res)=>{
+
+try{
+
+const {orderId} = req.params;
+
+const {status} = req.body;
+
+const order = await Order.findByIdAndUpdate(orderId,{status},{new:true});
+
+if(!order){
+return res.status(404).json({message:"Order not found"});
+}
+
+res.json({
+message:"Order status updated",
+order
+});
+
+}catch(err){
+
+res.status(500).json({message:"Server error"});
+
+}
+
+};
 
 
 // ADMIN DASHBOARD
